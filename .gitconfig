@@ -1,0 +1,48 @@
+[filter "lfs"]
+	required = true
+	clean = git-lfs clean -- %f
+	smudge = git-lfs smudge -- %f
+	process = git-lfs filter-process
+[core]
+	pager = delta
+[interactive]
+	diffFilter = delta
+[delta]
+	features = hoopoe
+	navigate = true
+	hyperlinks = true
+	color-moved = dimmed-zebra
+	line-numbers = true
+	side-by-side = true
+	hyperlinks = true
+	hyperlinks-file-link-format = "vscode://file/{path}:{line}"
+	
+[diff]
+	colormoved = dimmed-zebra
+	ignoreBlankLines = true
+	colormovedws = allow-indentation-change
+
+# Custom git alias to diff between two commits identified by grep patterns
+# Usage: git diffm "pattern1" "pattern2" => will identify all commits between pattern1 (oldest) and pattern2 (newest), then run git diff between them
+[alias]
+    # Regular diff (no side-by-side)
+    df = -c delta.side-by-side=false diff
+    diffm = "!f() { \
+        commit1=$(git log --grep=\"$1\" --format='%H' --reverse | head -1); \
+        commit2=$(git log --grep=\"$2\" --format='%H' -1); \
+        if [ -z \"$commit1\" ]; then \
+            echo \"Error: No commit found matching '$1'\"; \
+            return 1; \
+        fi; \
+        if [ -z \"$commit2\" ]; then \
+            echo \"Error: No commit found matching '$2'\"; \
+            return 1; \
+        fi; \
+        echo \"Comparing commits:\"; \
+        echo \"  $1 (oldest): $commit1\"; \
+        echo \"  $2 (newest): $commit2\"; \
+        git diff $commit1 $commit2; \
+    }; f"
+
+[include]
+    path = ~/themes.gitconfig
